@@ -90,10 +90,10 @@ else
 fi
 
 # 4. Combine everything into one JSON snapshot.
-jq -cn --arg start "$start" --arg end "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+jq -cn --arg start "$start" --arg finished "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --arg status "$collection_status" --arg steam_status "$steam_status" --arg twitch_status "$twitch_status" \
     --slurpfile steam "$work/steam" --slurpfile twitch "$work/twitch" \
-    '{retrieval_started_utc: $start, retrieval_finished_utc: $end,
+    '{retrieval_started_utc: $start, retrieval_finished_utc: $finished,
       collection_status: $status,
       source_status: {steam: $steam_status, twitch: $twitch_status},
       game_name: "Stardew Valley", steam_app_id: 413150, twitch_game_id: "490744",
