@@ -77,6 +77,17 @@ No findings yet. Analysis starts with `bin/analyse.sh` (week 8), after enough co
 - *Fix:* each source is now collected independently. A failed source is saved as `null`, an incomplete Twitch pagination is discarded, and each file records `collection_status` and `source_status`. `curl` retries temporary errors.
 - *Why this fix:* a measurement that is not saved cannot be downloaded later. A partial file that is clearly marked keeps the real measurement, and it cannot be mistaken for a complete paired observation, because the paired comparison uses only rows where both values exist.
 
+**2026-12-01: `collect.sh` crashed on the course server (older `jq`)**
+- *What we saw:* the first manual run on the server, right after the `rsync`, exited with code `3` and saved nothing. `jq` reported `syntax error, unexpected end, expecting IDENT or __loc__` at `retrieval_finished_utc: $end`. The same script works on our VMs.
+- *Diagnosis and cause:* `jq --version` showed `jq-1.8.1` on the VM and `jq-1.6` on the server. Before `jq` 1.7, `end` is a reserved word and cannot be a variable name, so the server's `jq` could not parse the filter that builds the snapshot.
+- *Fix:* the variable was renamed from `$end` to `$finished`. The field name `retrieval_finished_utc` did not change, so the snapshot format is the same. The next manual run on the server exited with `2` and saved `raw/2026-12-01/1340.json`. The Twitch-side `jq` filters (page check, cursor, login body) were also run on the server's `jq` 1.6 with sample input and work. After the fix, the `cron` line (`0 */2 * * *`) was added with `EDITOR=nano crontab -e`, and its first scheduled run at 14:00 UTC saved `raw/2026-12-01/1400.json`.
+- *Why this fix:* we have no admin rights on the server, so we cannot upgrade `jq`. Renaming one variable is the smallest change, works on both versions and keeps the file format. Because the script only publishes a finished file, the crash left no half-written file in `raw/`.
+
+**2026-12-01: Twitch credentials missing on the server**
+- *What we saw:* the same runs printed `Could not open file /home/nitzan.gavish/.secrets/twitch-credentials.json`, and the snapshot was saved as `partial` (Steam `ok`, Twitch `failed`).
+- *Cause:* the credentials are kept outside the repository on purpose, so `rsync` of the project does not copy them.
+- *Status:* `~/.secrets` was created on the server (mode `700`). Until the credentials file is placed there (`chmod 600`), every collection is a Steam-only partial snapshot, marked as such in `collection_status`. These snapshots are not used as paired observations.
+
 ## 6. What we would do differently
 
 To be completed during the semester. So far: name raw files in UTC from the very first sample.
