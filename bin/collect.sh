@@ -127,10 +127,13 @@ folder="raw/${start:0:10}"
 file="$folder/${start:11:2}${start:14:2}.json"
 mkdir -p "$folder"
 
-if ! mv -n -- "$work/snapshot" "$file" || [ -e "$work/snapshot" ]; then
-    echo "Could not publish $file without overwriting." >&2
-    exit 1
-fi
+{
+    flock -x 9 || exit 1
+    if ! mv -n -- "$work/snapshot" "$file" || [ -e "$work/snapshot" ]; then
+        echo "Could not publish $file without overwriting." >&2
+        exit 1
+    fi
+} 9>>".collect.lock"
 
 if [ "$collection_status" = complete ]; then
     echo "Saved $file"
