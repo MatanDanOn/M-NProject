@@ -30,3 +30,10 @@ Each week lists what each of us did, based on the commits in this repository. Th
 |---|---|---|
 | Work | Worked on this step together with Nitzan in a joint session on Nitzan's VM: went over the server move and the `cron` schedule, and reviewed the `jq` fix and the new `README.md` entries (2026-12-01). | In the same joint session, ran the commands from his VM: set up SSH key login to the course server, copied the project with `rsync`, ran `bin/collect.sh` there by hand, added the `cron` line with `EDITOR=nano crontab -e` and checked the scheduled run. Diagnosed the crash on the server (`jq` 1.6 does not accept `$end`), fixed it in `collect.sh` and documented both server problems in `README.md` (2026-12-01). |
 | AI tools | None this week. | Claude (AI assistant) ran the commands in the VM terminal under Nitzan's supervision, helped diagnose the `jq` version error, tested the Twitch `jq` filters on the server's `jq` 1.6 and drafted the `README.md` and `PAIR.md` text. Nitzan typed the server password himself. |
+
+## Week 7: make the collector more reliable (HW6)
+
+| | Matan Dan On | Nitzan Gavish |
+|---|---|---|
+| Work | Reviewed the HW6 collector against the assignment and verified that the existing scheduled runs had recorded five partial snapshots. Removed a redundant `ln` that could save a snapshot and then report failure. Updated the final `mv` to preserve existing snapshots and added `flock` so concurrent runs cannot overwrite a reading from the same minute (2026-12-11). | Wrote the initial HW6 revision of `bin/collect.sh`. Centralized the existing retries, delay and timeout in a shared `fetch` function, added a project User-Agent and required HTTP 200. Saved and validated responses outside `raw/` before moving the assembled snapshot into place. Kept the existing partial-snapshot behavior (2026-12-11). |
+| AI tools | Used Codex to review the HW6 requirements and test the collector locally with simulated API responses, including partial snapshots and concurrent saves. | — |
