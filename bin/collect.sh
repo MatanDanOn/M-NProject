@@ -126,13 +126,11 @@ fi
 folder="raw/${start:0:10}"
 file="$folder/${start:11:2}${start:14:2}.json"
 mkdir -p "$folder"
-ln "$work/snapshot" "$file"
 
-if [ -e "$file" ]; then
-    echo "$file already exists; not overwriting it." >&2
+if ! mv -n -- "$work/snapshot" "$file" || [ -e "$work/snapshot" ]; then
+    echo "Could not publish $file without overwriting." >&2
     exit 1
 fi
-mv "$work/snapshot" "$file"
 
 if [ "$collection_status" = complete ]; then
     echo "Saved $file"
