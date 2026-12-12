@@ -28,7 +28,9 @@ Each collection is saved as one JSON file under `raw/YYYY-mm-dd/HHMM.json` (UTC)
 
 **When a source fails** (`bin/collect.sh`):
 
-- Each source is collected independently. Temporary errors (timeouts, HTTP 429/5xx) are retried by `curl` up to 3 times.
+- Each source is collected independently. Temporary errors (timeouts, HTTP 429/5xx) are retried by `curl` up to 3 times, 5 seconds apart. Each request is limited to 30 seconds (`--max-time 30`).
+- Every request identifies the project with a User-Agent (`M-NProject/1.0`, Nitzan's university email and the repository link). A response is used only if the HTTP status is 200 and it passes the `jq` checks; any other response counts as a failure of that source.
+- The finished snapshot is built and checked (not empty, valid JSON) in a temporary folder outside `raw/`, then moved into `raw/` with `mv -n` under a lock (`flock`), so an existing file is never overwritten.
 - If Steam fails, `steam` is saved as `null` and Twitch is still collected.
 - If Twitch fails at any step (login, any page, or a repeated pagination cursor), all Twitch pages from that attempt are discarded and `twitch_stream_pages` is saved as `null`. An incomplete pagination sequence is never kept, because a partial list of streams would give a viewer total that looks valid but is too low.
 - If both sources fail, no snapshot is created. The failure is written to the error log (stderr).
