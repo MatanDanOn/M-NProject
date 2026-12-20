@@ -15,6 +15,8 @@
 
 A collection makes 1 Steam request and, on Twitch, 1 login (app access token) request plus one request per stream page (2 pages in the current sample). The game ID is fixed in `collect.sh`, so the game lookup is not repeated. Retries of failed requests add at most 3 requests each. At 12 collections per day, this is far below both rate limits.
 
+`cron` has run `bin/collect.sh` on the course server (`0 */2 * * *`) since 2026-12-01 14:00 UTC. `bin/gaps.sh` expects one file for every scheduled run from that time on.
+
 ## ii. What is collected
 
 Each collection is saved as one JSON file under `raw/YYYY-mm-dd/HHMM.json` (UTC). The file contains:
@@ -38,6 +40,8 @@ Each collection is saved as one JSON file under `raw/YYYY-mm-dd/HHMM.json` (UTC)
 - Exit codes: `0` = complete snapshot saved; `2` = partial snapshot saved; `1` = no snapshot saved (both sources failed, or a file for that minute already exists).
 
 The four manual samples in `raw/` (2026-11-16 to 2026-11-21) were saved before `collect.sh` existed. They contain the full API responses and have no `collection_status` or `source_status` fields; all four are complete.
+
+One manual sample, `raw/2026-11-21/1231.json`, spells the stream ID field `strem_id` instead of `id`. `raw/` is append-only, so the file stays as it is and `bin/normalise.sh` accepts both names.
 
 Example (`raw/2026-11-16/1610.json`): Steam reported 50,401 players; Twitch returned 87 live streams on 2 pages (the second page was empty), with 564 viewers in total.
 
