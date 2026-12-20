@@ -15,7 +15,7 @@
 
 A collection makes 1 Steam request and, on Twitch, 1 login (app access token) request plus one request per stream page (2 pages in the current sample). The game ID is fixed in `collect.sh`, so the game lookup is not repeated. Retries of failed requests add at most 3 requests each. At 12 collections per day, this is far below both rate limits.
 
-`cron` has run `bin/collect.sh` on the course server (`0 */2 * * *`) since 2026-12-01 14:00 UTC. `bin/gaps.sh` expects one file for every scheduled run from that time on.
+`cron` has run `bin/collect.sh` on the course server (`0 */2 * * *`) since 2026-12-02 20:00 UTC. `bin/gaps.sh` expects one file for every scheduled run from that time on.
 
 ## ii. What is collected
 
