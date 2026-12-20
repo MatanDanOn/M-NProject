@@ -3,7 +3,7 @@
 # No arguments. Run from the repository root.
 set -e
 
-first='2026-12-01 14:00'   # first scheduled cron run (UTC)
+first='2026-12-02 20:00'   # first scheduled cron run (UTC)
 interval=7200              # cron: 0 */2 * * * = every 2 hours, in seconds
 
 slot=$(date -u -d "$first" +%s)
