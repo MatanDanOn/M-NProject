@@ -23,8 +23,11 @@ jq -eRn '
     # Split each line into columns and skip the header
     [inputs | gsub("\""; "") | split(",")][1:]
 
+    # Same UTC start as bin/gaps.sh. Keep the original CSV intact.
+    | map(select(.[0][0:19] >= "2026-12-02T20:00:00")) as $scheduled
+
     # Keep only samples where both Steam and Twitch were measured
-    | map(select(.[2] != "" and .[3] != "")
+    | $scheduled | map(select(.[2] != "" and .[3] != "")
           | {hour: .[0][11:13], steam: (.[2] | tonumber), twitch: (.[3] | tonumber)}) as $samples
 
     # The averages for each hour of the day
