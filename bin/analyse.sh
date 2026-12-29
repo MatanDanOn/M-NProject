@@ -30,8 +30,8 @@ jq -eRn '
     # The averages for each hour of the day
     | ($samples | group_by(.hour)
        | map({hour_utc: .[0].hour,
-              steam_average: (map(.steam) | add / length | round),
-              twitch_average: (map(.twitch) | add / length | round)})) as $by_hour
+              steam_average: (map(.steam) | average),
+              twitch_average: (map(.twitch) | average)})) as $by_hour
 
     | {
         research_question: "How closely does Twitch live-stream viewership reflect Steam player activity?",
@@ -41,7 +41,7 @@ jq -eRn '
         twitch_average: ($samples | map(.twitch) | average | if . == null then null else round end),
         steam_peak_hour_utc: ($by_hour | max_by(.steam_average) | .hour_utc),
         twitch_peak_hour_utc: ($by_hour | max_by(.twitch_average) | .hour_utc),
-        by_hour: $by_hour
+        by_hour: ($by_hour | map(.steam_average |= round | .twitch_average |= round))
       }
 ' data/dataset.csv > "$tmp"
 
