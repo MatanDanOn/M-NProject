@@ -20,7 +20,7 @@ Both numbers change during the day and are not published as history, so a measur
 
 ## 2. Schema
 
-Each collection is one JSON file in `raw/YYYY-mm-dd/HHMM.json` (UTC). `bin/normalise.sh` (week 6) will turn all of `raw/` into `data/dataset.csv`, one row per collection:
+Each collection is one JSON file in `raw/YYYY-mm-dd/HHMM.json` (UTC). `bin/normalise.sh` turns all of `raw/` into `data/dataset.csv`, one row per collection:
 
 | Column | Content |
 |---|---|
@@ -55,11 +55,22 @@ Requirements: `bash`, `curl`, `jq`, and a free Twitch developer application (Cli
    ```
    `cron` starts in the home folder, so the line changes to the repository root first. `collect.log` keeps every error message and is ignored by git.
 
-The other pipeline steps (`normalise.sh`, `analyse.sh`, `build.sh`, `run.sh`) will be added in the coming weeks.
+4. Rebuild and analyse the dataset from the repository root:
+   ```bash
+   bash bin/normalise.sh && bash bin/analyse.sh && jq . data/findings.json
+   ```
+   To check the analysis in isolation run `bash tests/analyse.sh`. It uses synthetic CSV data in a temporary directory.
 
 ## 4. Findings
 
-No findings yet. Analysis starts with `bin/analyse.sh` (week 8), after enough collections have been gathered.
+`data/findings.json` reports Pearson correlation between simultaneous Steam players and Twitch viewers (`correlation`). A second coefficient compares Steam players with active streams (`steam_stream_correlation`). Positive values indicate that higher player counts tend to coincide with higher Twitch counts. A shared daily cycle can contribute to this association. The analysis cannot establish causality.
+
+- **Coverage.** `total_samples` counts CSV rows excluding the header. We classify rows before 2026-12-02 20:00 UTC as early manual tests (`excluded_manual_samples`), using the same start as `bin/gaps.sh`. Later manual runs are indistinguishable from scheduled runs by this cutoff alone. Of the remaining rows, those missing either players or viewers count as `excluded_incomplete_samples`. The rest are `paired_samples`. Missing files are tracked separately by `bin/gaps.sh`.
+- **Averages.** Both main averages use paired rows, including real zeros. Stream statistics use the subset with a recorded stream count (`stream_samples`). A mean with no observations or a correlation with fewer than two pairs or a constant series is `null`. The early repository samples alone therefore yield no research result.
+- **Time of day.** `by_hour` lists observed UTC hours with paired counts and rounded means for all three measures. Each peak is the hour with the highest unrounded mean for that source. Correlations are rounded to two decimals.
+- **Input and output.** The reader assumes the fixed CSV schema above and a game name without commas. The script writes a temporary file in `data/` and replaces the previous findings only on success.
+
+Run on the course server before reporting numerical findings.
 
 ## 5. What broke and how we handled it
 
