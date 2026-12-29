@@ -44,3 +44,10 @@ Each week lists what each of us did, based on the commits in this repository. Th
 |---|---|---|
 | Work | Reviewed both scripts against HW7 and checked the server samples for partial collections (2026-12-18). Merged PR #10 and corrected the first scheduled run in `bin/gaps.sh` to 2026-12-02 20:00 UTC. Split the `jq` logic in `bin/normalise.sh` into separate Steam and Twitch functions, added `jq -e` to catch empty input and an `ERR` trap to remove an incomplete CSV if processing fails (2026-12-20). | Added `bin/normalise.sh`, which rebuilds `data/dataset.csv` from all of `raw/`, and `bin/gaps.sh`, which lists scheduled collections that have no file. Documented the `strem_id` sample and the schedule start in `SOURCE.md`. |
 | AI tools | Used Codex to review both scripts, refactor the `jq` filter, test missing and partial collections locally, compare CSV output before and after the changes, and write this entry. | Claude (AI assistant) wrote a reference version of both scripts, tested them in a temporary copy of the repository and drafted the `SOURCE.md` and `PAIR.md` text. |
+
+## Week 9: analyse Steam and Twitch activity (HW8)
+
+| | Matan Dan On | Nitzan Gavish |
+|---|---|---|
+| Work | Requested a review of PR #11 against HW8 and the project contract. Chose to keep Nitzan's original commit and requested separate changes for undefined correlations, safe output, peak selection, early samples, stream metrics and sample counts. | Added the first version of `bin/analyse.sh` in PR #11 and tested it on the four repository samples. |
+| AI tools | Codex reviewed the code, reproduced edge cases, implemented the follow-up commits, wrote tests and documentation, and ran local checks on synthetic inputs and five local manual samples. Full course-server validation remains pending. | Claude assisted with writing and testing the original script, as recorded in PR #11. |
