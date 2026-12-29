@@ -22,29 +22,37 @@ jq -eRn '
                / (($xx * $yy) | sqrt) * 100 | round / 100
           end;
 
-    # Split each line into columns and skip the header
-    [inputs | gsub("\""; "") | split(",")][1:]
+    # normalise.sh emits a fixed game name without commas and numeric counts.
+    [inputs | gsub("\""; "") | split(",")][1:] as $rows
 
     # Same UTC start as bin/gaps.sh. Keep the original CSV intact.
-    | map(select(.[0][0:19] >= "2026-12-02T20:00:00")) as $scheduled
+    | $rows | map(select(.[0][0:19] >= "2026-12-02T20:00:00")) as $scheduled
 
     # Keep only samples where both Steam and Twitch were measured
-    | $scheduled | map(select(.[2] != "" and .[3] != "")
-          | {hour: .[0][11:13], steam: (.[2] | tonumber), twitch: (.[3] | tonumber),
-             streams: (if .[4] == "" then null else .[4] | tonumber end)}) as $samples
+    | ($scheduled
+       | map(select(.[2] != "" and .[3] != "")
+             | {hour: .[0][11:13],
+                steam: (.[2] | tonumber),
+                twitch: (.[3] | tonumber),
+                streams: (if .[4] == "" then null else .[4] | tonumber end)})) as $samples
 
     | ($samples | map(select(.streams != null))) as $with_streams
 
     # The averages for each hour of the day
     | ($samples | group_by(.hour)
        | map({hour_utc: .[0].hour,
+              paired_samples: length,
               steam_average: (map(.steam) | average),
               twitch_average: (map(.twitch) | average),
               stream_average: (map(.streams | select(. != null)) | rounded_average)})) as $by_hour
 
     | {
         research_question: "How closely does Twitch live-stream viewership reflect Steam player activity?",
-        samples: ($samples | length),
+        total_samples: ($rows | length),
+        excluded_manual_samples: (($rows | length) - ($scheduled | length)),
+        excluded_incomplete_samples: (($scheduled | length) - ($samples | length)),
+        paired_samples: ($samples | length),
+        stream_samples: ($with_streams | length),
         correlation: ($samples | pearson(.twitch)),
         steam_stream_correlation: ($with_streams | pearson(.streams)),
         stream_average: ($with_streams | map(.streams) | rounded_average),
