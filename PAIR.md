@@ -51,3 +51,15 @@ Each week lists what each of us did, based on the commits in this repository. Th
 |---|---|---|
 | Work | Requested a review of PR #11 against HW8 and the project contract. Chose to keep Nitzan's original commit and requested separate changes for undefined correlations, safe output, peak selection, early samples, stream metrics and sample counts. | Added the first version of `bin/analyse.sh` in PR #11 and tested it on the four repository samples. |
 | AI tools | Codex reviewed the code, reproduced edge cases, implemented the follow-up commits, wrote tests and documentation, and ran local checks on synthetic inputs and five local manual samples. Full course-server validation remains pending. | Claude assisted with writing and testing the original script, as recorded in PR #11. |
+
+### Week 9 review and verification
+
+Matan chose to build on [Nitzan's PR #11](https://github.com/MatanDanOn/M-NProject/pull/11) before merging to main. At Matan's request, Codex created `matan/hw8-analysis` from Nitzan's commit, split the changes into six implementation commits, added [repeatable tests](tests/analyse.sh), updated the README and opened [PR #12](https://github.com/MatanDanOn/M-NProject/pull/12). The separate commits make each decision easier to review.
+
+Local checks with jq 1.7.1 covered incomplete rows, real zeros, undefined correlations, rounding near a peak and preservation of previous findings after a failure. Codex cross-checked both Pearson coefficients and all 12 hourly group sizes on 1,092 synthetic rows. All five local manual samples preceded the cutoff. These checks do not establish a result for the research question.
+
+### Initial prompt to Codex (representative English paraphrase)
+
+> Review Nitzan's analysis script against HW8, our project contract and the CSV produced by normalise.sh. Explain the issues so we can agree on the changes. Then implement the agreed plan on a separate branch based on his commit, preserving his work. Handle undefined correlations, protect previous findings, select peaks before rounding, exclude early manual samples, analyse active streams and report sample coverage. Use small, clearly explained commits, test the changes, document our work and AI assistance, and open a pull request to main for review.
+
+This paraphrase combines Matan's initial review request and subsequent implementation instructions. The purpose of using Codex was to check edge cases and implement the agreed changes under the submission deadline while keeping each step easy to study in Git.
