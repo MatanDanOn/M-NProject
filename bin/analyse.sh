@@ -9,6 +9,8 @@ trap 'rm -f "$tmp"' EXIT
 jq -eRn '
     def average: if length == 0 then null else add / length end;
 
+    def rounded_average: average | if . == null then null else round end;
+
     # Pearson r for Steam players and the chosen Twitch metric.
     def pearson(metric):
         (map(.steam) | average) as $x
@@ -28,20 +30,26 @@ jq -eRn '
 
     # Keep only samples where both Steam and Twitch were measured
     | $scheduled | map(select(.[2] != "" and .[3] != "")
-          | {hour: .[0][11:13], steam: (.[2] | tonumber), twitch: (.[3] | tonumber)}) as $samples
+          | {hour: .[0][11:13], steam: (.[2] | tonumber), twitch: (.[3] | tonumber),
+             streams: (if .[4] == "" then null else .[4] | tonumber end)}) as $samples
+
+    | ($samples | map(select(.streams != null))) as $with_streams
 
     # The averages for each hour of the day
     | ($samples | group_by(.hour)
        | map({hour_utc: .[0].hour,
               steam_average: (map(.steam) | average),
-              twitch_average: (map(.twitch) | average)})) as $by_hour
+              twitch_average: (map(.twitch) | average),
+              stream_average: (map(.streams | select(. != null)) | rounded_average)})) as $by_hour
 
     | {
         research_question: "How closely does Twitch live-stream viewership reflect Steam player activity?",
         samples: ($samples | length),
         correlation: ($samples | pearson(.twitch)),
-        steam_average: ($samples | map(.steam) | average | if . == null then null else round end),
-        twitch_average: ($samples | map(.twitch) | average | if . == null then null else round end),
+        steam_stream_correlation: ($with_streams | pearson(.streams)),
+        stream_average: ($with_streams | map(.streams) | rounded_average),
+        steam_average: ($samples | map(.steam) | rounded_average),
+        twitch_average: ($samples | map(.twitch) | rounded_average),
         steam_peak_hour_utc: ($by_hour | max_by(.steam_average) | .hour_utc),
         twitch_peak_hour_utc: ($by_hour | max_by(.twitch_average) | .hour_utc),
         by_hour: ($by_hour | map(.steam_average |= round | .twitch_average |= round))
