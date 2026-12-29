@@ -3,7 +3,10 @@
 # Run from the repository root, without arguments.
 set -e
 
-jq -Rn '
+tmp=$(mktemp data/.findings.XXXXXX)
+trap 'rm -f "$tmp"' EXIT
+
+jq -eRn '
     def average: if length == 0 then null else add / length end;
 
     # Pearson r for Steam players and the chosen Twitch metric.
@@ -40,4 +43,7 @@ jq -Rn '
         twitch_peak_hour_utc: ($by_hour | max_by(.twitch_average) | .hour_utc),
         by_hour: $by_hour
       }
-' data/dataset.csv > data/findings.json
+' data/dataset.csv > "$tmp"
+
+# Publish only after jq has produced a complete result.
+mv "$tmp" data/findings.json
