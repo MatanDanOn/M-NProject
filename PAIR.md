@@ -50,13 +50,19 @@ Each week lists what each of us did, based on the commits in this repository. Th
 | | Matan Dan On | Nitzan Gavish |
 |---|---|---|
 | Work | Requested a review of PR #11 against HW8 and the project contract. Chose to keep Nitzan's original commit and requested separate changes for undefined correlations, safe output, peak selection, early samples, stream metrics and sample counts. | Added the first version of `bin/analyse.sh` in PR #11 and tested it on the four repository samples. |
-| AI tools | Codex reviewed the code, reproduced edge cases, implemented the follow-up commits, wrote tests and documentation, and ran local checks on synthetic inputs and five local manual samples. Full course-server validation remains pending. | Claude assisted with writing and testing the original script, as recorded in PR #11. |
+| AI tools | Codex reviewed the code, reproduced edge cases, implemented the follow-up commits, wrote tests and documentation, and ran local checks on synthetic inputs and five local manual samples. Codex also verified the analysis on the course server and documented the missing readings in [issue #13](https://github.com/MatanDanOn/M-NProject/issues/13). | Claude assisted with writing and testing the original script, as recorded in PR #11. |
 
 ### Week 9 review and verification
 
 Matan chose to build on [Nitzan's PR #11](https://github.com/MatanDanOn/M-NProject/pull/11) before merging to main. At Matan's request, Codex created `matan/hw8-analysis` from Nitzan's commit, split the changes into six implementation commits, added [repeatable tests](tests/analyse.sh), updated the README and opened [PR #12](https://github.com/MatanDanOn/M-NProject/pull/12). The separate commits make each decision easier to review.
 
 Local checks with jq 1.7.1 covered incomplete rows, real zeros, undefined correlations, rounding near a peak and preservation of previous findings after a failure. Codex cross-checked both Pearson coefficients and all 12 hourly group sizes on 1,092 synthetic rows. All five local manual samples preceded the cutoff. These checks do not establish a result for the research question.
+
+### Course-server verification (2026-12-30)
+
+Matan connected the VM to the course server and requested a check against the full dataset. Codex ran `tests/analyse.sh`, `bin/normalise.sh` and `bin/analyse.sh` in a temporary checkout of `3316600` with jq 1.6. The tests passed. An independent Python calculation from the CSV confirmed the sample counts, both correlations, all three averages and both peak hours after rounding.
+
+Through 2026-12-29 22:00 UTC, 253 of 332 rows were complete pairs within the scheduled period. Six rows preceded the cutoff. The raw files confirmed 72 Twitch failures from December 20 to 26 and one separate Steam failure. At Matan's request, Codex opened [issue #13](https://github.com/MatanDanOn/M-NProject/issues/13) to preserve this history for the final report and updated [PR #12](https://github.com/MatanDanOn/M-NProject/pull/12) with the results. The missing readings may affect the preliminary correlations of −0.19 for players vs. viewers and −0.41 for players vs. streams.
 
 ### Initial prompt to Codex (representative English paraphrase)
 
