@@ -63,9 +63,3 @@ Local checks with jq 1.7.1 covered incomplete rows, real zeros, undefined correl
 Matan connected the VM to the course server and requested a check against the full dataset. Codex ran `tests/analyse.sh`, `bin/normalise.sh` and `bin/analyse.sh` in a temporary checkout of `3316600` with jq 1.6. The tests passed. An independent Python calculation from the CSV confirmed the sample counts, both correlations, all three averages and both peak hours after rounding.
 
 Through 2026-12-29 22:00 UTC, 253 of 332 rows were complete pairs within the scheduled period. Six rows preceded the cutoff. The raw files confirmed 72 Twitch failures from December 20 to 26 and one separate Steam failure. At Matan's request, Codex opened [issue #13](https://github.com/MatanDanOn/M-NProject/issues/13) to preserve this history for the final report and updated [PR #12](https://github.com/MatanDanOn/M-NProject/pull/12) with the results. The missing readings may affect the preliminary correlations of −0.19 for players vs. viewers and −0.41 for players vs. streams.
-
-### Initial prompt to Codex (representative English paraphrase)
-
-> Review Nitzan's analysis script against HW8, our project contract and the CSV produced by normalise.sh. Explain the issues so we can agree on the changes. Then implement the agreed plan on a separate branch based on his commit, preserving his work. Handle undefined correlations, protect previous findings, select peaks before rounding, exclude early manual samples, analyse active streams and report sample coverage. Use small, clearly explained commits, test the changes, document our work and AI assistance, and open a pull request to main for review.
-
-This paraphrase combines Matan's initial review request and subsequent implementation instructions. The purpose of using Codex was to check edge cases and implement the agreed changes under the submission deadline while keeping each step easy to study in Git.
